@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { supabase } from '../../lib/supabase';
 
 export default function AuthCallbackScreen() {
+  const insets = useSafeAreaInsets();
+
   useEffect(() => {
     let isMounted = true;
 
@@ -47,7 +50,8 @@ export default function AuthCallbackScreen() {
   }, []);
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView
+      style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <ActivityIndicator size='large' />
       <ThemedText style={styles.text}>Verifying your email...</ThemedText>
     </ThemedView>

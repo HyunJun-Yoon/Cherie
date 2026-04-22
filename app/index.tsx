@@ -1,56 +1,55 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Redirect, router } from 'expo-router';
+import { useEffect } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { ActivityIndicator, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '../components/themed-view';
+import { SKIP_AUTH_FOR_TESTING } from '../constants/app-flags';
 import { supabase } from '../lib/supabase';
 
 export default function IndexScreen() {
-  const [checkingAuth, setCheckingAuth] = useState(true);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
-    let mounted = true;
+    if (SKIP_AUTH_FOR_TESTING) {
+      return;
+    }
 
-    const routeBySession = async () => {
-      const {
-        data: { session }
-      } = await supabase.auth.getSession();
+    let active = true;
 
-      if (!mounted) return;
+    const handleRouting = (session: Session | null) => {
+      if (!active) return;
 
-      if (session && session.user.email_confirmed_at) {
+      if (session?.user.email_confirmed_at) {
         router.replace('/(tabs)' as any);
       } else {
         router.replace('/login' as any);
       }
-
-      setCheckingAuth(false);
     };
 
-    routeBySession();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      handleRouting(session);
+    });
 
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) return;
-      if (session && session.user.email_confirmed_at) {
-        router.replace('/(tabs)' as any);
-      } else {
-        router.replace('/login' as any);
-      }
+      handleRouting(session);
     });
 
     return () => {
-      mounted = false;
+      active = false;
       subscription.unsubscribe();
     };
   }, []);
 
-  if (!checkingAuth) {
-    return null;
+  if (SKIP_AUTH_FOR_TESTING) {
+    return <Redirect href={'/(tabs)' as any} />;
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView
+      style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <ActivityIndicator size='large' />
     </ThemedView>
   );

@@ -8,11 +8,13 @@ import {
   ScrollView,
   StyleSheet
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { Company, fetchFollowingCompanies, getCurrentUserId } from '../../lib/social';
 
 export default function FollowingScreen() {
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -66,7 +68,7 @@ export default function FollowingScreen() {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <ThemedText style={styles.title}>Following</ThemedText>

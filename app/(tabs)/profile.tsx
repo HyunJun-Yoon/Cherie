@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { fetchFollowedCompanyIds, getCurrentUserId } from '../../lib/social';
@@ -12,6 +13,7 @@ type ProfileState = {
 };
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<ProfileState | null>(null);
 
@@ -69,7 +71,9 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
       <ThemedText style={styles.title}>Your Profile</ThemedText>
 
       <ThemedView style={styles.profileCard}>

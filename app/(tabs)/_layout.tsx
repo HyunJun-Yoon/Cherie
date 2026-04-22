@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
+import { SKIP_AUTH_FOR_TESTING } from '@/constants/app-flags';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -10,9 +11,13 @@ import { supabase } from '@/lib/supabase';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
-  const [isReady, setIsReady] = useState(false);
+  const [isReady, setIsReady] = useState(SKIP_AUTH_FOR_TESTING);
 
   useEffect(() => {
+    if (SKIP_AUTH_FOR_TESTING) {
+      return;
+    }
+
     let mounted = true;
 
     const ensureAuthenticated = async () => {

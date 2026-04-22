@@ -9,6 +9,7 @@ import {
   TextInput,
   View
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import {
@@ -21,6 +22,7 @@ import {
 } from '../../lib/social';
 
 export default function SearchScreen() {
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -103,7 +105,9 @@ export default function SearchScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
       <ThemedText style={styles.title}>Search</ThemedText>
       <ThemedText style={styles.subtitle}>Find brands and build your personalized company feed.</ThemedText>
 
